@@ -21,6 +21,7 @@ public partial class TreemapView : UserControl
         Host.SizeChanged += OnHostSizeChanged;
         MouseMove += OnMouseMove;
         MouseLeave += OnMouseLeave;
+        MouseLeftButtonUp += OnMouseLeftButtonUp;
     }
 
     private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
@@ -45,16 +46,7 @@ public partial class TreemapView : UserControl
         }
 
         var point = e.GetPosition(Host);
-        TreemapTileViewModel? hit = null;
-        foreach (var tile in _panel.Tiles)
-        {
-            if (point.X >= tile.X && point.X <= tile.X + tile.Width
-                && point.Y >= tile.Y && point.Y <= tile.Y + tile.Height)
-            {
-                hit = tile;
-                break;
-            }
-        }
+        var hit = HitTest(point);
 
         _panel.HoveredTile = hit;
         if (hit is null)
@@ -77,6 +69,42 @@ public partial class TreemapView : UserControl
         }
 
         HoverCard.Margin = new Thickness(left, top, 0, 0);
+    }
+
+    /// <summary>点击方块 → 通知 ViewModel「聚焦这个应用」（左侧列表会选中并滚动到它）。</summary>
+    private void OnMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (_panel is null)
+        {
+            return;
+        }
+
+        var hit = HitTest(e.GetPosition(Host));
+        if (hit is not null)
+        {
+            _panel.Activate(hit.Key);
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>按坐标找命中的方块（悬停与点击共用）。</summary>
+    private TreemapTileViewModel? HitTest(Point point)
+    {
+        if (_panel is null)
+        {
+            return null;
+        }
+
+        foreach (var tile in _panel.Tiles)
+        {
+            if (point.X >= tile.X && point.X <= tile.X + tile.Width
+                && point.Y >= tile.Y && point.Y <= tile.Y + tile.Height)
+            {
+                return tile;
+            }
+        }
+
+        return null;
     }
 
     private void OnMouseLeave(object sender, MouseEventArgs e)

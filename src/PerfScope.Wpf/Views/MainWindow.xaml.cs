@@ -92,7 +92,47 @@ public partial class MainWindow : ChromeWindow
 
     private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
+        if (_viewModel is not null)
+        {
+            _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        }
+
         _viewModel = e.NewValue as MainViewModel;
+        if (_viewModel is not null)
+        {
+            _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        }
+    }
+
+    /// <summary>
+    /// 分布视图点击方块后 ViewModel 会改 <see cref="MainViewModel.SelectedApp"/>；
+    /// 列表是虚拟化的，选中之后必须显式 ScrollIntoView，否则目标行可能在视野外。
+    /// </summary>
+    private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (!string.Equals(e.PropertyName, nameof(MainViewModel.SelectedApp), StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var selected = _viewModel?.SelectedApp;
+        if (selected is null)
+        {
+            return;
+        }
+
+        // 用 Dispatcher 排队：等列表完成本次集合/布局更新后再滚动
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            try
+            {
+                AppList.ScrollIntoView(selected);
+            }
+            catch
+            {
+                // 行已被移除时忽略
+            }
+        }), System.Windows.Threading.DispatcherPriority.Background);
     }
 
     private void OnIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)

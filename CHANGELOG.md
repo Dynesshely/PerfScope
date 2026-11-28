@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **分布视图与列表联动**：点击方块会在左侧列表选中对应应用并滚动到可见区域（中性块无对应行，不触发）。
 - **UIA 行级数值**：应用行的 CPU / 内存 / 进程数 / IO 合成一句摘要暴露给屏幕阅读器（AccessibilitySummary）。
 - **趋势图悬停坐标轴**：顶部 CPU / 内存卡片内嵌折线图，鼠标悬停显示该点数值（`--hover-demo` 可强制显示）。
 - 主界面列头可点击切换排序（CPU / 内存 / 应用名 / 进程数 / IO），排序状态记入 `ui.json`。

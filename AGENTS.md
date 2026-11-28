@@ -40,7 +40,7 @@
 | 无界面冒烟 | `PerfScope.Cli.exe --frames 4 --interval 1500 --top 15` |
 | 文档截图 | `.\scripts\mock-screenshots.ps1`（`--mock` 虚构数据，不含真实信息） |
 | 发布打包 | `.\scripts\package.ps1 -Version 1.0.0` → `dist\release`（portable zip + NSIS 安装包 + 校验和） |
-| 安装包脚本 | `installer\PerfScope.nsi`（NSIS 3，按用户安装到 %LOCALAPPDATA%，无需管理员） |
+| 安装包脚本 | `installer\PerfScope.nsi`（NSIS 3，**机器级安装**到 `%ProgramFiles%\PerfScope`，需管理员；用户数据仍在 `%LOCALAPPDATA%\PerfScope`） |
 
 本机 `dotnet test` 不可用：VSTest testhost 启动时需要打开父进程句柄，会被当前环境拒绝（`Win32Exception (5)`）。
 必须用仓库内的反射运行器 `tests\PerfScope.TestRunner`（`.\scripts\run-tests.ps1` 已封装）。
@@ -68,7 +68,8 @@
   原因：非管理员读不到受保护进程的可执行路径与 CPU 时间，统计会偏小。
 - **开机自启用计划任务**（`schtasks /Create /XML`，`RunLevel=HighestAvailable`），因为 HKCU Run 无法提权；
   计划任务创建失败时退回 Run 项（不带提权），不报错。
-- 安装包 `RequestExecutionLevel admin`，winget 清单 `Scope: machine`。
+- 安装包 `RequestExecutionLevel admin` + `$PROGRAMFILES64` + HKLM 注册 + 全用户开始菜单，winget 清单 `Scope: machine`；
+  卸载时会清理计划任务与 HKCU Run 中的自启项。
 
 ## 代码约定
 
@@ -91,6 +92,7 @@
 | `--force-high-contrast` | 强制系统高对比度配色 |
 | `--open-settings` / `--settings-tab N` | 启动即打开设置并定位标签页 |
 | `--open-agent` | 启动即打开「接入 Agent」 |
+| `--treemap-click-demo` | 启动 3 秒后由代码“点击”分布视图第一个应用块，验证与左侧列表的联动（仅自测） |
 
 ### 发布前自检
 

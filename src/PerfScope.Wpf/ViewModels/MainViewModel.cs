@@ -61,6 +61,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private string _selfUsageText = string.Empty;
     private string _intervalText = string.Empty;
     private string _lastUpdateText = string.Empty;
+    private AppRowViewModel? _selectedApp;
     private bool _hasData;
     private bool _isPermissionLimited;
     private int _logicalProcessors = Environment.ProcessorCount;
@@ -107,6 +108,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             }
         });
 
+        Treemap.TileActivated += OnTileActivated;
         Treemap.Metric = _distributionTab == 0 ? TreemapMetric.Memory : TreemapMetric.Cpu;
         Treemap.SetTheme(theme.IsDark);
         Treemap.SetMemoryMode(_host.Settings.MemoryMode == MemoryDisplay.PrivateWorkingSet);
@@ -133,6 +135,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     /// <summary>可见的应用行（已排序、已按 TopN 截断）。</summary>
     public ObservableCollection<AppRowViewModel> Apps { get; } = new();
+
+    /// <summary>当前选中的应用行（与左侧列表双向绑定）。</summary>
+    public AppRowViewModel? SelectedApp
+    {
+        get => _selectedApp;
+        set => SetProperty(ref _selectedApp, value);
+    }
 
     /// <summary>分布视图（树图）。</summary>
     public TreemapPanelViewModel Treemap { get; }
@@ -375,9 +384,30 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         UiStateStore.Save(_state);
     }
 
+    /// <summary>
+    /// 分布视图里点了某个方块：在左侧列表里选中对应应用并滚动到它。
+    /// 若该应用不在当前 TopN 列表里（树图按度量取前 24，列表按 CPU 取前 N），先把它补进列表再选中。
+    /// </summary>
+    private void OnTileActivated(object? sender, string key)
+    {
+        if (!_rows.TryGetValue(key, out var row))
+        {
+            return;
+        }
+
+        if (!Apps.Contains(row))
+        {
+            Apps.Add(row);
+        }
+
+        SelectedApp = row;
+        OnPropertyChanged(nameof(SelectedApp));
+    }
+
     /// <inheritdoc />
     public void Dispose()
     {
+        Treemap.TileActivated -= OnTileActivated;
         _host.Engine.FrameProduced -= OnFrameProduced;
         _host.PauseChanged -= OnPauseChanged;
         _host.SettingsChanged -= OnSettingsChanged;

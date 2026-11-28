@@ -95,6 +95,23 @@ internal static class WpfBootstrap
             _ = notifications.StartAsync();
         }
 
+        if (UiDebug.TreemapClickDemo)
+        {
+            // 自测：等第一帧方块出来，由代码触发一次"点击"，验证列表选中与滚动
+            var clickTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+            clickTimer.Tick += (_, _) =>
+            {
+                clickTimer.Stop();
+                // 中性块（空闲 / 未归属）在列表里没有对应行，自测挑第一个真正的应用块
+                var tile = viewModel.Treemap.Tiles.FirstOrDefault(t => t.Kind == ViewModels.TreemapTileKind.Application);
+                if (tile is not null)
+                {
+                    viewModel.Treemap.Activate(tile.Key);
+                }
+            };
+            clickTimer.Start();
+        }
+
         // 提示类窗口要等消息循环跑起来再弹（在 Run 之前 ShowDialog 会缺少 dispatcher 上下文）
         app.Dispatcher.BeginInvoke(
             new Action(() => ShowStartupDialogs(host, dialogs, demo)),
@@ -145,6 +162,7 @@ internal static class WpfBootstrap
         UiDebug.ExpandFirstGroup = HasFlag(args, "--expand-first");
         UiDebug.ForceListTooltip = HasFlag(args, "--list-tip-demo");
         UiDebug.ShowFirstRunTips = HasFlag(args, "--tips-demo");
+        UiDebug.TreemapClickDemo = HasFlag(args, "--treemap-click-demo");
         UiDebug.ForceHighContrast = HasFlag(args, "--force-high-contrast");
 
         for (int i = 0; i < args.Length - 1; i++)

@@ -48,6 +48,9 @@ public sealed class TreemapPanelViewModel : ObservableObject
         _icons = icons ?? throw new ArgumentNullException(nameof(icons));
     }
 
+    /// <summary>用户点击了某个方块（参数是应用的归并键）。</summary>
+    public event EventHandler<string>? TileActivated;
+
     /// <summary>当前矩形（按面积降序）。</summary>
     public ObservableCollection<TreemapTileViewModel> Tiles { get; } = new();
 
@@ -82,6 +85,15 @@ public sealed class TreemapPanelViewModel : ObservableObject
 
     /// <summary>是否为空（没有可展示的应用）。</summary>
     public bool IsEmpty => Tiles.Count == 0;
+
+    /// <summary>由视图在点击方块时调用，通知外部「用户想聚焦这个应用」。</summary>
+    public void Activate(string key)
+    {
+        if (!string.IsNullOrEmpty(key))
+        {
+            TileActivated?.Invoke(this, key);
+        }
+    }
 
     /// <summary>设置内存口径：true 用私有字节，false 用工作集（必须与列表保持一致，否则两处数字对不上）。</summary>
     public void SetMemoryMode(bool preferPrivateMemory)

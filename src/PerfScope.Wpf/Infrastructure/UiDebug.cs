@@ -25,6 +25,9 @@ internal static class UiDebug
     /// <summary>强制使用系统高对比度配色（仅截图 / 自动化验证用）。</summary>
     public static bool ForceHighContrast { get; set; }
 
+    /// <summary>启动后自动"点击"分布视图的第一个方块，用于验证与列表的联动（仅自测用）。</summary>
+    public static bool TreemapClickDemo { get; set; }
+
     /// <summary>强制显示首次启动引导（仅截图 / 自动化验证用）。</summary>
     public static bool ShowFirstRunTips { get; set; }
 
