@@ -19,8 +19,12 @@
             </ItemsControl.ItemContainerStyle>
             <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type vm:TreemapTileViewModel}">
+                    <!-- 不要在这里挂 ToolTip：分布视图有自己的跟随鼠标悬浮卡片（HoverCard），
+                         两个同时出现会叠成两个提示框。悬停文本改用于 UIA。 -->
                     <Border Background="{Binding Fill}" CornerRadius="0" Width="{Binding Width}" Height="{Binding Height}"
-                            Margin="1" ToolTip="{Binding ToolTipText}" SnapsToDevicePixels="True" ClipToBounds="True">
+                            Margin="1" SnapsToDevicePixels="True" ClipToBounds="True"
+                            AutomationProperties.Name="{Binding DisplayName}"
+                            AutomationProperties.HelpText="{Binding ToolTipText}">
                         <Grid>
                             <!-- 空闲 / 未归属块的点阵或斜纹纹理（应用块为 null，不渲染） -->
                             <Rectangle Fill="{Binding Texture}" IsHitTestVisible="False"/>
